@@ -256,10 +256,10 @@ local function render(force)
   }))
 end
 
-local function requestRefresh(force)
+local function requestRefresh(mode)
   local prev = noctalia.state.get("refreshRequest")
   local nextRev = (type(prev) == "table" and tonumber(prev.rev) or 0) + 1
-  noctalia.state.set("refreshRequest", { force = force == true, rev = nextRev })
+  noctalia.state.set("refreshRequest", { mode = mode, force = mode == "force", rev = nextRev })
 end
 
 noctalia.state.watch("snapshot", function(val)
@@ -281,7 +281,7 @@ end
 function onOpen(_context)
   isOpen = true
   render(false)
-  requestRefresh(false)
+  requestRefresh("stale")
 end
 
 function onClose()
@@ -289,7 +289,7 @@ function onClose()
 end
 
 function onRefreshClicked()
-  requestRefresh(true)
+  requestRefresh("limits")
 end
 
 function onCloseClicked()

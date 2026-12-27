@@ -79,7 +79,8 @@ Mod+A hotkey-overlay-title="Agents Usage Panel" { spawn-sh "noctalia msg panel-t
 ## Controls & IPC
 
 - **Left click:** Toggle the Agents panel (syncs stale agents only).
-- **Right click / panel refresh button:** Force full refresh (`--force`).
+- **Panel refresh button:** Refresh limits for all agents (`--limits-only`).
+- **Right click (bar widget):** Force full refresh including token rescan (`--force`).
 - **IPC events:**
 
 ```bash

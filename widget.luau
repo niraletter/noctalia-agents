@@ -417,16 +417,18 @@ local function sync(opts)
     end
 
     local ok = noctalia.runAsync(argv, function(res)
+      local updated = false
       if res and res.exitCode == 0 and type(res.stdout) == "string" and res.stdout ~= "" then
         local decoded = noctalia.json.decode(res.stdout)
         if type(decoded) == "table" then
           noctalia.writeFile(usageDir .. "/" .. item.agent .. ".json", res.stdout)
+          updated = true
         end
       elseif res and res.stderr and res.stderr ~= "" then
         noctalia.log("collector " .. item.agent .. ": " .. res.stderr)
       end
       pendingJobs = math.max(0, pendingJobs - 1)
-      if pendingJobs == 0 then
+      if updated or pendingJobs == 0 then
         loadFiles()
       end
     end, 60000)
@@ -446,8 +448,10 @@ noctalia.state.watch("refreshRequest", function(req)
     local rev = tonumber(req.rev) or 0
     if rev > lastRefreshRev then
       lastRefreshRev = rev
-      if req.force == true then
+      if req.force == true or req.mode == "force" then
         sync({ force = true })
+      elseif req.mode == "limits" then
+        sync({ force = false, onlyStale = false })
       else
         sync({ force = false, onlyStale = true })
       end

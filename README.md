@@ -1,6 +1,6 @@
 # noctalia-agents
 
-Zero-polling AI agent quota and token usage widget + panel for [Noctalia](https://noctalia.dev). Tracks **Gemini (Antigravity / `agy`)** and **Codex (`codex`)** session/weekly limits and total tokens with no background timers or idle CPU wakeups.
+Lightweight AI agent quota and token usage widget + panel for [Noctalia](https://noctalia.dev). Tracks **Gemini (Antigravity / `agy`)** and **Codex (`codex`)** session/weekly limits and lifetime token totals without background timers.
 
 <p>
   <img src="screenshots/bar.png" alt="Bar widget" />
@@ -11,9 +11,9 @@ Zero-polling AI agent quota and token usage widget + panel for [Noctalia](https:
 
 ## Features
 
-- **Bar pill:** Shows current Gemini session usage `%` with a detailed hover tooltip.
-- **Attached panel:** Session and weekly progress bars, reset countdowns, and lifetime token counts per agent.
-- **Zero idle polling:** No background timers in `widget.luau` or `panel.luau`. Syncs only on panel open (stale agents only), right-click / Refresh button (`--force`), or via IPC.
+- **Bar pill:** Displays current Gemini session usage `%` with a detailed hover tooltip.
+- **Attached panel:** Session and weekly progress bars, reset countdowns, and total token counts per agent.
+- **On-demand refresh:** Syncs stale agents when opening the panel, forces a full refresh on right-click or Refresh button, and supports IPC triggers.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ end = ["tray", "agents", "network", "bluetooth", "volume", "battery"]
 
 [widget.agents]
 type = "local/agents:agents"
-font_scale = 0.92 # optional
+font_scale = 0.99 # optional
 ```
 
 4. Reload Noctalia:
@@ -52,9 +52,9 @@ font_scale = 0.92 # optional
 noctalia msg config-reload
 ```
 
-### Optional: Auto-update bar after `agy` turns (zero polling)
+### Optional: Auto-update bar after `agy` turns
 
-Add a `Stop` hook in `~/.gemini/config/hooks.json` so the bar updates automatically after Antigravity turns (throttled to a 3-minute cooldown; skips `codex` and ignores probes):
+Add a `Stop` hook in `~/.gemini/config/hooks.json` so the bar refreshes automatically after Antigravity turns (3-minute cooldown; skips `codex` and ignores probes):
 
 ```json
 {
@@ -88,6 +88,33 @@ noctalia msg plugin local/agents:agents all sync-agy  # agy limits-only (3m cool
 noctalia msg plugin local/agents:agents all reload    # re-read cached JSON files
 ```
 
+## Adding a New Agent
+
+`widget.luau` auto-discovers every executable in `bin/` matching `agent-usage-<id>`:
+
+1. **Add a collector script** at `bin/agent-usage-<id>` (`chmod +x`) that accepts `--limits-only` and `--force`, and prints one JSON object to stdout:
+
+```json
+{
+  "id": "claude",
+  "name": "Claude",
+  "updatedAt": "2026-12-27T05:00:00+00:00",
+  "ready": true,
+  "tierLabel": "Pro",
+  "todayTotalTokens": 125000,
+  "limits": [
+    { "title": "Session", "percent": 0.25, "resetsAt": "2026-12-27T09:00:00+00:00" },
+    { "title": "Weekly", "percent": 0.40, "resetsAt": "2027-01-03T05:00:00+00:00" }
+  ]
+}
+```
+
+Shared helpers (caching, stats, JSONL/SQLite scanners) are available in `shell/plugins/agents/collectors.py` via `$AGENTS_PLUGIN_DIR`.
+
+2. **Add an icon** (optional): place `assets/<id>.svg` (and `assets/<id>-light.svg` for light mode). Many provider SVGs are already bundled in `assets/`.
+3. **Set card order** (optional): add `["<id>"] = <index>` to `ORDER` in `widget.luau`.
+4. **Reload Noctalia:** `noctalia msg config-reload`.
+
 ## Remove
 
 ```bash
@@ -99,4 +126,4 @@ Remove `"agents"` and `[widget.agents]` from your Noctalia config, then run `noc
 
 ## License
 
-[MIT](LICENSE)
+This project is open source and licensed under the [MIT License](LICENSE) — free to use, modify, and distribute with attribution.

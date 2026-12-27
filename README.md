@@ -134,4 +134,4 @@ Remove `"agents"` and `[widget.agents]` from your Noctalia config, then run `noc
 
 ## License
 
-This project is open source and licensed under the [MIT License](LICENSE) — free to use, modify, and distribute with attribution.
+Licensed under the [MIT License](LICENSE).

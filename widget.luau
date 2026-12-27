@@ -11,6 +11,7 @@ local usageDir = (xdgState and xdgState ~= "" and (xdgState .. "/agents/usage"))
 
 local SKIP_IDS = { ["opencode"] = true, ["opencode-go"] = true, ["opencode-zen"] = true, ["pi"] = true }
 local ORDER = { ["agy"] = 0, ["codex"] = 1, ["claude"] = 2 }
+local DEFAULT_BAR_AGENT = "agy"
 local STALE_SECONDS = 300
 local AGY_HOOK_COOLDOWN = 180
 
@@ -245,7 +246,7 @@ local function publishAndDraw()
   local now = os.time()
   local barPct = -1
   for _, a in ipairs(cached.agents) do
-    if a.id == "agy" then
+    if a.id == DEFAULT_BAR_AGENT then
       for _, l in ipairs(a.limits or {}) do
         if l.title == "Session" then
           barPct = effectivePct(l.pct, l.resetEpoch, now)
@@ -264,7 +265,7 @@ local function publishAndDraw()
 
   local text = barPct >= 0 and (tostring(barPct) .. "%") or (refreshing and "…" or "Agents")
   local color = barPct >= 90 and "error" or (barPct >= 75 and "tertiary" or "on_surface")
-  local barIcon = resolveIcon("agy")
+  local barIcon = resolveIcon(DEFAULT_BAR_AGENT)
 
   if barIcon ~= lastBarIcon then
     lastBarIcon = barIcon

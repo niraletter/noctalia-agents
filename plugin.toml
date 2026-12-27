@@ -1,0 +1,23 @@
+id           = "local/agents"
+name         = "Agents"
+version      = "2.1.0"
+plugin_api   = 50
+author       = "local"
+license      = "MIT"
+icon         = "robot"
+description  = "Lightweight AI agent usage bar widget and panel (no bash wrapper)."
+tags         = ["ai", "agents", "usage", "monitoring"]
+dependencies = ["python3"]
+
+[[widget]]
+id    = "agents"
+entry = "widget.luau"
+
+[[panel]]
+id              = "panel"
+entry           = "panel.luau"
+width           = 360
+height          = 340
+placement       = "attached"
+position        = "auto"
+open_near_click = true
